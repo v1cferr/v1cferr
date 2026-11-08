@@ -10,3 +10,11 @@ MD041: false
 # links that reads worse broken, and the HTML comment holds a URL that cannot
 # be wrapped at all.
 MD013: false
+
+# Tables are aligned: every row opens and closes with a pipe, and the pipes
+# line up with the header's, padded with spaces. markdownlint has no autofix
+# for MD060.
+MD060:
+  style: aligned
+MD055:
+  style: leading_and_trailing
