@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fill the README's Nix module, featured projects and contact line from the hub.
+"""Fill the README's Nix module and contact line from the hub.
 
 The module used to be typed by hand, and it drifted from v1cferr.dev the moment
 either one changed. Now the hand-written part lives in templates/module.nix, the
@@ -93,17 +93,6 @@ def module(h: hubmod.Hub, last_modified: str) -> str:
     return f"```nix\n{text.rstrip()}\n```"
 
 
-def projects(h: hubmod.Hub) -> str:
-    lines = ["### Featured work", ""]
-    for p in h.projects:
-        state = "" if p.state == "active" else f" · *{p.state}*"
-        lines.append(f"- **[{p.title}]({p.url})**{state}: {p.hook}")
-        if p.proof:
-            lines.append(f"  <sub>{p.proof}</sub>")
-    lines += ["", f"Every project, with its case study: [v1cferr.dev/projects]({hubmod.SITE}/{hubmod.LOCALE}/projects)"]
-    return "\n".join(lines)
-
-
 def contact(h: hubmod.Hub) -> str:
     email = h.links.get("Email", "").removeprefix("mailto:")
     parts = [
@@ -126,7 +115,6 @@ def main() -> int:
     last_modified = found.group(1) if found else "1970-01-01"
     try:
         updated = readme_regions.replace(text, "module", module(h, last_modified))
-        updated = readme_regions.replace(updated, "projects", projects(h))
         updated = readme_regions.replace(updated, "contact", contact(h))
     except readme_regions.MissingRegion as missing:
         print(f"error: README has no {missing} region", file=sys.stderr)

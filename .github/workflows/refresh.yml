@@ -5,7 +5,8 @@ name: Refresh the generated bits
 # Most of the profile is derived, not typed, so none of it can quietly start lying:
 #
 #   hero banner, Nix module,    <- the hub's content (v1cferr/portfolio-weblog/content),
-#   featured work, contact         rendered by render_hero.py and sync_from_hub.py
+#   project cards, contact         rendered by render_hero.py, sync_from_hub.py and
+#                                  render_projects.py
 #   latest weblog posts         <- the hub's published RSS feed (sync_weblog.py)
 #   languages card              <- the GitHub API (render_languages.py)
 #   banner years                <- the calendar (update_banner_year.py)
@@ -64,8 +65,11 @@ jobs:
       - name: Draw the hero from the hub
         run: python scripts/render_hero.py hub/content
 
-      - name: Fill the Nix module, featured work and contact from the hub
+      - name: Fill the Nix module and contact from the hub
         run: python scripts/sync_from_hub.py hub/content
+
+      - name: Draw the featured project cards
+        run: python scripts/render_projects.py hub/content
 
       - name: List the latest weblog posts
         run: python scripts/sync_weblog.py

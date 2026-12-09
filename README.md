@@ -64,10 +64,9 @@
 <!-- BEGIN:projects -->
 ### Featured work
 
-- **[dotfiles](https://v1cferr.dev/en-us/projects/dotfiles)**: One NixOS flake describes my machines, so putting exactly my system on another one is easy.
-- **[FAI Meet](https://v1cferr.dev/en-us/projects/fai-meet)**: Record a meeting, or send a recording, and get back the transcript, a summary and the minutes.
-- **[Personal Hub (v1cferr.dev)](https://v1cferr.dev/en-us/projects/portfolio-weblog)**: My personal hub, where versioned, validated content is the source of truth and the site is one view of it.
-  <sub>65 merged PRs · 15 ADRs · 121 e2e tests · Lighthouse 100 on desktop</sub>
+<a href="https://v1cferr.dev/en-us/projects/dotfiles"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/dotfiles-dark.svg"><img src="assets/projects/dotfiles-light.svg" width="32%" alt="dotfiles (active, personal): One NixOS flake describes my machines, so putting exactly my system on another one is easy. Built with Nix, NixOS, Linux, Arch Linux."></picture></a>
+<a href="https://v1cferr.dev/en-us/projects/fai-meet"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/fai-meet-dark.svg"><img src="assets/projects/fai-meet-light.svg" width="32%" alt="FAI Meet (active, professional): Record a meeting, or send a recording, and get back the transcript, a summary and the minutes."></picture></a>
+<a href="https://v1cferr.dev/en-us/projects/portfolio-weblog"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/projects/portfolio-weblog-dark.svg"><img src="assets/projects/portfolio-weblog-light.svg" width="32%" alt="Personal Hub (v1cferr.dev) (active, personal): My personal hub, where versioned, validated content is the source of truth and the site is one view of it. 65 merged PRs · 15 ADRs · 121 e2e tests · Lighthouse 100 on desktop. Built with Next.js, React, TypeScript, Tailwind CSS, Nix, Vercel, GitHub Actions."></picture></a>
 
 Every project, with its case study: [v1cferr.dev/projects](https://v1cferr.dev/en-us/projects)
 <!-- END:projects -->

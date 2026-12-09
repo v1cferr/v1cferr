@@ -1,0 +1,202 @@
+#!/usr/bin/env python3
+"""Draw one card per featured project, and lay them out in the README.
+
+A list rendered the hub's proof line as a tiny <sub> glued to the end of the
+hook. A card gives every part its own place: title, state, the hook, the proof
+on its own line, and the stack at the bottom, in the hero's visual language.
+
+Links inside an SVG are dead in a README (GitHub serves it as an <img>), so
+each card is its own image inside its own <a>, pointing at the project's page
+on the hub. assets/projects/ mirrors the featured list: a project that stops
+being featured loses its card files.
+
+Usage: render_projects.py <hub content dir>
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+from xml.sax.saxutils import escape
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import hub as hubmod  # noqa: E402
+import readme_regions  # noqa: E402
+from render_hero import MONO, MONO_EM, SANS, THEMES  # noqa: E402
+
+ASSETS = Path(__file__).resolve().parent.parent / "assets" / "projects"
+
+WIDTH = 290
+PAD = 20
+INNER = WIDTH - 2 * PAD
+# Proportional text cannot be measured without a browser. 0.5em is about the
+# average glyph of the system sans fonts on this kind of prose; the 20px padding
+# absorbs a line that runs slightly long.
+SANS_EM = 0.5
+HOOK_SIZE, HOOK_LEAD, HOOK_LINES = 13, 19, 4
+PROOF_SIZE, PROOF_LEAD, PROOF_LINES = 11, 16, 2
+CHIP_SIZE = 10.5
+STATE_COLOR = {"dark": "#3fb950", "light": "#1a7f37"}
+
+
+def wrap(text: str, width: float, em: float, size: float, limit: int) -> list[str]:
+    """Greedy word wrap by estimated width, with an ellipsis past the line limit."""
+    per_line = max(1, int(width / (size * em)))
+    lines: list[str] = []
+    line = ""
+    for word in text.split():
+        candidate = f"{line} {word}".strip()
+        if len(candidate) <= per_line:
+            line = candidate
+            continue
+        lines.append(line)
+        line = word
+    if line:
+        lines.append(line)
+    if len(lines) > limit:
+        lines = lines[:limit]
+        last = lines[-1]
+        while len(last) + 1 > per_line and " " in last:
+            last = last.rsplit(" ", 1)[0]
+        lines[-1] = last.rstrip(".,;:") + "…"
+    return lines
+
+
+def chips(p: hubmod.Project) -> list[str]:
+    """As many technologies as fit one row, then "+N" for the rest.
+
+    A project without technologies gets no chips: its category is already on
+    the line under the title, and repeating it would only fill space."""
+    labels = list(p.technologies)
+
+    def width(row: list[str]) -> float:
+        return sum(len(c) * CHIP_SIZE * MONO_EM + 16 for c in row) + 6 * max(0, len(row) - 1)
+
+    for count in range(len(labels), 0, -1):
+        row = labels[:count] + ([f"+{len(labels) - count}"] if count < len(labels) else [])
+        if width(row) <= INNER:
+            return row
+    return []
+
+
+def layout(p: hubmod.Project) -> tuple[list[str], list[str]]:
+    hook = wrap(p.hook, INNER, SANS_EM, HOOK_SIZE, HOOK_LINES)
+    proof = wrap(p.proof, INNER, MONO_EM, PROOF_SIZE, PROOF_LINES) if p.proof else []
+    return hook, proof
+
+
+def body_height(p: hubmod.Project) -> int:
+    hook, proof = layout(p)
+    return 74 + HOOK_LEAD * len(hook) + (8 + PROOF_LEAD * len(proof) if proof else 0)
+
+
+def describe(p: hubmod.Project) -> str:
+    parts = [f"{p.title} ({p.state}, {p.category}): {p.hook}"]
+    if p.proof:
+        parts.append(p.proof + ".")
+    if p.technologies:
+        parts.append("Built with " + ", ".join(p.technologies) + ".")
+    return " ".join(parts)
+
+
+def svg(p: hubmod.Project, theme: str, height: int) -> str:
+    c = THEMES[theme]
+    hook, proof = layout(p)
+    title_size = 17 if len(p.title) * 17 * 0.6 <= INNER else 15
+
+    out = []
+    y = 74
+    for line in hook:
+        y += HOOK_LEAD
+        out.append(f'  <text class="sans" x="{PAD}" y="{y - 6}" font-size="{HOOK_SIZE}" fill="{c["fg"]}">{escape(line)}</text>')
+    if proof:
+        y += 8
+        for line in proof:
+            y += PROOF_LEAD
+            out.append(f'  <text class="mono" x="{PAD}" y="{y - 5}" font-size="{PROOF_SIZE}" fill="{c["nix"]}">{escape(line)}</text>')
+
+    chip_y = height - PAD - 22
+    x = float(PAD)
+    for label in chips(p):
+        w = len(label) * CHIP_SIZE * MONO_EM + 16
+        out.append(
+            f'  <rect x="{x:.1f}" y="{chip_y}" width="{w:.1f}" height="22" rx="11" fill="{c["chip"]}" stroke="{c["edge"]}"/>\n'
+            f'  <text class="mono" x="{x + w / 2:.1f}" y="{chip_y + 15}" font-size="{CHIP_SIZE}" text-anchor="middle" fill="{c["dim"]}">{escape(label)}</text>'
+        )
+        x += w + 6
+
+    state_color = STATE_COLOR[theme] if p.state == "active" else c["dim"]
+    label = escape(describe(p), {'"': "&quot;"})
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img"
+     aria-label="{label}">
+  <!-- Generated by scripts/render_projects.py from the hub's content. Edit the hub, not this file. -->
+  <title>{escape(p.title)}</title>
+  <desc>{escape(describe(p))}</desc>
+  <style>
+    .mono {{ font-family: {MONO}; }}
+    .sans {{ font-family: {SANS}; }}
+  </style>
+
+  <rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{height - 1}" rx="12" fill="{c["panel"]}" stroke="{c["edge"]}"/>
+  <text class="sans" x="{PAD}" y="38" font-size="{title_size}" font-weight="700" fill="{c["fg"]}">{escape(p.title)}</text>
+  <circle cx="{PAD + 4}" cy="54" r="4" fill="{state_color}"/>
+  <text class="mono" x="{PAD + 14}" y="58" font-size="11" fill="{c["dim"]}">{escape(p.state)} · {escape(p.category)}</text>
+{chr(10).join(out)}
+</svg>
+"""
+
+
+def readme_block(projects: list[hubmod.Project]) -> str:
+    cards = []
+    for p in projects:
+        alt = escape(describe(p), {'"': "&quot;"})
+        cards.append(
+            f'<a href="{p.url}"><picture>'
+            f'<source media="(prefers-color-scheme: dark)" srcset="assets/projects/{p.id}-dark.svg">'
+            f'<img src="assets/projects/{p.id}-light.svg" width="32%" alt="{alt}">'
+            "</picture></a>"
+        )
+    return "\n".join([
+        "### Featured work",
+        "",
+        "\n".join(cards),
+        "",
+        f"Every project, with its case study: [v1cferr.dev/projects]({hubmod.SITE}/{hubmod.LOCALE}/projects)",
+    ])
+
+
+def main() -> int:
+    if len(sys.argv) != 2:
+        print(__doc__.strip().splitlines()[-1], file=sys.stderr)
+        return 2
+    h = hubmod.read(Path(sys.argv[1]))
+    ASSETS.mkdir(parents=True, exist_ok=True)
+    # Every card in the row gets the same height, so the row reads as one band.
+    height = max((body_height(p) for p in h.projects), default=0) + 14 + 22 + PAD
+
+    touched, wanted = [], set()
+    for p in h.projects:
+        for theme in THEMES:
+            path = ASSETS / f"{p.id}-{theme}.svg"
+            wanted.add(path.name)
+            if readme_regions.write_if_changed(path, svg(p, theme, height)):
+                touched.append(path.name)
+    for stale in sorted(ASSETS.glob("*.svg")):
+        if stale.name not in wanted:
+            stale.unlink()
+            touched.append(f"-{stale.name}")
+
+    text = readme_regions.README.read_text(encoding="utf-8")
+    try:
+        updated = readme_regions.replace(text, "projects", readme_block(h.projects))
+    except readme_regions.MissingRegion:
+        print("error: README has no projects region", file=sys.stderr)
+        return 1
+    if readme_regions.write_if_changed(readme_regions.README, updated):
+        touched.append("README.md")
+    print(f"projects: updated {', '.join(touched)}" if touched else "projects: nothing to do")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -19,7 +19,9 @@ MD060:
 MD055:
   style: leading_and_trailing
 
-# MD033 bans inline HTML. The banners need <picture>, and the project proofs use <sub>, so GitHub can serve the dark or
-# the light drawing to match the viewer's theme; Markdown image syntax cannot do that.
+# MD033 bans inline HTML. Banners, cards and buttons need <picture>, so GitHub can
+# serve the dark or the light drawing to match the viewer's theme, which Markdown image
+# syntax cannot do. Cards and buttons are also wrapped in <a>: a link inside an SVG is
+# dead once GitHub serves it as an image, so each one is its own link.
 MD033:
-  allowed_elements: [picture, source, img, sub]
+  allowed_elements: [a, picture, source, img]
