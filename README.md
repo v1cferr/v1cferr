@@ -5,11 +5,7 @@
 </picture>
 <!-- END:hero -->
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/reproducible.svg">
-  <img src="assets/reproducible-light.svg" width="880" alt="The same flake.lock, built six years apart, resolving to the identical /nix/store path">
-</picture>
-
+<!-- BEGIN:module -->
 ```nix
 { pkgs, ... }:
 
@@ -31,21 +27,20 @@
     infra    = [ "NixOS" "Docker Compose" "Caddy" "Playwright" "Azure (Bicep)" ];
   };
 
-  projects = {
-    dotfiles      = "this machine, declared";
-    grad-radar    = "19 official sources, swept twice a day";
-    acuttis-point = "a timeclock that asks before it acts";
-    obsidian-rag  = "RAG over my own notes, all local";
-  };
+  focus    = [
+    "AI Engineering" "LLMOps" "RAG/GraphRAG" "Agents" "MCP" "Local LLMs"
+    "Structured outputs"
+  ];
+  projects = [ "dotfiles" "portfolio-weblog" "imobos" ];  # linked below
 
-  networking.hostName = "nixos-kingston";
+  now  = [
+    "Writing on the weblog: moving from Arch Linux to NixOS"
+  ];
+  next = [
+    "Publish a Nix package or flake for the community"
+  ];
 
-  hardware = {
-    cpu  = "Intel i5-11400";
-    gpu  = "Intel Arc B580";                    # open xe driver, Mesa, no CUDA
-    disk = "Kingston KC3000, btrfs subvolumes";
-    boot = "GRUB, dualboot, Secure Boot signed with my own keys";
-  };
+  networking.hostName = "nixos-kingston";  # Arc B580, btrfs, Secure Boot with my own keys
 
   programs.llm = {
     enable   = true;
@@ -57,14 +52,34 @@
   meta = {
     homepage     = "https://v1cferr.dev";
     setup        = "https://v1cferr.dev/en-us/setup";
-    linkedin     = "https://linkedin.com/in/v1cferr";
+    linkedin     = "https://www.linkedin.com/in/v1cferr";
+    cv           = "https://v1cferr.dev/cv/victor-ferreira.pdf";
     email        = "dev.victorferreira@gmail.com";
-    lastModified = "2026-09-20";  # read from git, the way a flake.lock is
+    lastModified = "2026-12-09";  # read from git, the way a flake.lock is
   };
 }
 ```
+<!-- END:module -->
 
-[v1cferr.dev](https://v1cferr.dev) · [setup](https://v1cferr.dev/en-us/setup) · [LinkedIn](https://www.linkedin.com/in/v1cferr/) · [dev.victorferreira@gmail.com](mailto:dev.victorferreira@gmail.com)
+<!-- BEGIN:projects -->
+### Featured work
+
+- **[dotfiles](https://v1cferr.dev/en-us/projects/dotfiles)**: One NixOS flake describes my machines, so putting exactly my system on another one is easy.
+- **[Personal Hub (v1cferr.dev)](https://v1cferr.dev/en-us/projects/portfolio-weblog)**: My personal hub, where versioned, validated content is the source of truth and the site is one view of it.
+  <sub>65 merged PRs · 15 ADRs · 121 e2e tests · Lighthouse 100 on desktop</sub>
+- **[imobos](https://v1cferr.dev/en-us/projects/imobos)** · *archived*: One place that tells a real estate broker who needs attention today, why, and the next action.
+
+Every project, with its case study: [v1cferr.dev/projects](https://v1cferr.dev/en-us/projects)
+<!-- END:projects -->
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/reproducible.svg">
+  <img src="assets/reproducible-light.svg" width="880" alt="The same flake.lock, built six years apart, resolving to the identical /nix/store path">
+</picture>
+
+<!-- BEGIN:contact -->
+[v1cferr.dev](https://v1cferr.dev) · [setup](https://v1cferr.dev/en-us/setup) · [LinkedIn](https://www.linkedin.com/in/v1cferr) · [CV](https://v1cferr.dev/cv/victor-ferreira.pdf) · [dev.victorferreira@gmail.com](mailto:dev.victorferreira@gmail.com)
+<!-- END:contact -->
 
 <!--
 A language/stats card can go here, e.g.:
