@@ -1,3 +1,10 @@
+<!-- BEGIN:hero -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img src="assets/hero-light.svg" width="880" alt="Victor Ferreira (v1cferr). AI Systems Analyst at FAI·UFSCar. I take AI from prototype to production. Focus: AI Engineering, LLMOps, RAG/GraphRAG, Agents, MCP, Local LLMs, Structured outputs.">
+</picture>
+<!-- END:hero -->
+
 ![The same flake.lock, built six years apart, resolving to the identical /nix/store path](assets/reproducible.svg)
 
 ```nix

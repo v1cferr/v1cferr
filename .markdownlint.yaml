@@ -18,3 +18,8 @@ MD060:
   style: aligned
 MD055:
   style: leading_and_trailing
+
+# MD033 bans inline HTML. The banners need <picture>, so GitHub can serve the dark or
+# the light drawing to match the viewer's theme; Markdown image syntax cannot do that.
+MD033:
+  allowed_elements: [picture, source, img]
