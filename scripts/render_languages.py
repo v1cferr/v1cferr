@@ -10,6 +10,10 @@ What it measures is said on the card: bytes of code across public, non-fork
 repositories. That is a rough proxy, not a skill rating, and markup languages
 are left out because a few generated files would otherwise dominate.
 
+Shares are whole percentages on purpose: bytes move a little with every commit
+anywhere, and tenths would make the refresh commit a new card almost daily for
+changes nobody can see.
+
 If the API cannot be reached, the old card stays and the script exits 0.
 
 Usage: GITHUB_TOKEN=... render_languages.py [login]
@@ -101,7 +105,7 @@ def svg(sizes: Counter[str], colors: dict[str, str], repos: int, theme: str) -> 
     for i, (name, size, color) in enumerate(items):
         lx = pad + col_w * (i % columns)
         ly = legend_y + row_h * (i // columns)
-        pct = f"{size / total * 100:.1f}%"
+        pct = f"{size / total * 100:.0f}%"
         legend.append(
             f'  <circle cx="{lx + 5:.1f}" cy="{ly - 4}" r="5" fill="{color}"/>\n'
             f'  <text class="mono" x="{lx + 18:.1f}" y="{ly}" font-size="13" fill="{c["fg"]}">{escape(name)}</text>\n'
@@ -109,7 +113,7 @@ def svg(sizes: Counter[str], colors: dict[str, str], repos: int, theme: str) -> 
             f'fill="{c["dim"]}">{pct}</text>'
         )
 
-    summary = ", ".join(f"{name} {size / total * 100:.1f}%" for name, size, _ in items)
+    summary = ", ".join(f"{name} {size / total * 100:.0f}%" for name, size, _ in items)
     note = f"bytes of code across {repos} public repositories, forks and markup excluded"
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img"
      aria-label="Languages by {escape(note)}: {escape(summary)}.">
