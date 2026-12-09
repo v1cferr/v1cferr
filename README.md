@@ -31,7 +31,7 @@
     "AI Engineering" "LLMOps" "RAG/GraphRAG" "Agents" "MCP" "Local LLMs"
     "Structured outputs"
   ];
-  projects = [ "dotfiles" "portfolio-weblog" "imobos" ];  # linked below
+  projects = [ "dotfiles" "fai-meet" "portfolio-weblog" ];  # linked below
 
   now  = [
     "Writing on the weblog: moving from Arch Linux to NixOS"
@@ -65,9 +65,9 @@
 ### Featured work
 
 - **[dotfiles](https://v1cferr.dev/en-us/projects/dotfiles)**: One NixOS flake describes my machines, so putting exactly my system on another one is easy.
+- **[FAI Meet](https://v1cferr.dev/en-us/projects/fai-meet)**: Record a meeting, or send a recording, and get back the transcript, a summary and the minutes.
 - **[Personal Hub (v1cferr.dev)](https://v1cferr.dev/en-us/projects/portfolio-weblog)**: My personal hub, where versioned, validated content is the source of truth and the site is one view of it.
   <sub>65 merged PRs · 15 ADRs · 121 e2e tests · Lighthouse 100 on desktop</sub>
-- **[imobos](https://v1cferr.dev/en-us/projects/imobos)** · *archived*: One place that tells a real estate broker who needs attention today, why, and the next action.
 
 Every project, with its case study: [v1cferr.dev/projects](https://v1cferr.dev/en-us/projects)
 <!-- END:projects -->
