@@ -40,6 +40,8 @@ class Project:
     hook: str
     proof: str
     repository: str | None
+    category: str = ""
+    technologies: tuple[str, ...] = ()
 
     @property
     def url(self) -> str:
@@ -97,6 +99,8 @@ def read(content: Path) -> Hub:
     role = current_role(content)
     title, organization = role if role else (text(profile["headline"]), "")
 
+    tech_names = {t["id"]: t["name"] for t in load(content / "taxonomies" / "technologies.yaml")}
+
     projects = []
     for path in sorted((content / "projects").glob("*.yaml")):
         project = load(path)
@@ -109,6 +113,8 @@ def read(content: Path) -> Hub:
             hook=text(project.get("hook") or project.get("summary", "")),
             proof=text(project.get("proof", "")),
             repository=project.get("repository"),
+            category=project.get("category", ""),
+            technologies=tuple(tech_names.get(t, t) for t in project.get("technologies") or []),
         ))
     # Active work first, then whatever is finished or parked, alphabetical inside each.
     projects.sort(key=lambda p: (p.state != "active", p.title.lower()))
