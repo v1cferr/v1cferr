@@ -1,17 +1,32 @@
 name: Refresh the generated bits
 
-# Two things in this profile go stale on their own: the years in the banner,
-# which move with the calendar, and meta.lastModified, which moves with the
-# commits. Both are derived rather than typed, so neither can quietly start
-# lying. The schedule catches the turn of the year; the push trigger catches
-# everything else.
+# How this README is built
+#
+# Most of the profile is derived, not typed, so none of it can quietly start lying:
+#
+#   hero banner, Nix module,    <- the hub's content (v1cferr/portfolio-weblog/content),
+#   featured work, contact         rendered by render_hero.py and sync_from_hub.py
+#   latest weblog posts         <- the hub's published RSS feed (sync_weblog.py)
+#   languages card              <- the GitHub API (render_languages.py)
+#   banner years                <- the calendar (update_banner_year.py)
+#   meta.lastModified           <- the last human commit here (update_last_modified.py)
+#
+# The hand-written parts are templates/module.nix and everything in README.md outside
+# the <!-- BEGIN:x --> / <!-- END:x --> regions.
+#
+# Triggers: a push here, a daily run for the feed and the hub, and a manual run. The
+# hub can also call this right after it deploys, with a repository_dispatch of type
+# "hub-updated"; that needs a token with access to this repository stored in the hub,
+# so it is documented here and not wired yet.
 
 on:
   push:
     branches: [main]
   schedule:
-    - cron: "17 3 1 * *"
+    - cron: "17 3 * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [hub-updated]
 
 permissions:
   contents: write
@@ -32,11 +47,39 @@ jobs:
           # last human one, so a depth-1 checkout would starve it.
           fetch-depth: 50
 
+      - name: Check out the hub's content
+        uses: actions/checkout@v4
+        with:
+          repository: v1cferr/portfolio-weblog
+          path: hub
+          sparse-checkout: content
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: python -m pip install pyyaml==6.0.2
+
+      - name: Draw the hero from the hub
+        run: python scripts/render_hero.py hub/content
+
+      - name: Fill the Nix module, featured work and contact from the hub
+        run: python scripts/sync_from_hub.py hub/content
+
+      - name: List the latest weblog posts
+        run: python scripts/sync_weblog.py
+
+      - name: Draw the languages card
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/render_languages.py
+
       - name: Refresh the banner years
-        run: python3 scripts/update_banner_year.py
+        run: python scripts/update_banner_year.py
 
       - name: Refresh meta.lastModified
-        run: python3 scripts/update_last_modified.py
+        run: python scripts/update_last_modified.py
 
       - name: Commit if anything moved
         run: |
