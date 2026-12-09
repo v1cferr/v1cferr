@@ -5,7 +5,10 @@
 </picture>
 <!-- END:hero -->
 
-![The same flake.lock, built six years apart, resolving to the identical /nix/store path](assets/reproducible.svg)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/reproducible.svg">
+  <img src="assets/reproducible-light.svg" width="880" alt="The same flake.lock, built six years apart, resolving to the identical /nix/store path">
+</picture>
 
 ```nix
 { pkgs, ... }:

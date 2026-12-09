@@ -21,6 +21,17 @@ OFFSET = 6
 
 ROOT = Path(__file__).resolve().parent.parent
 SVG = ROOT / "assets" / "reproducible.svg"
+# The light variant is derived from the dark one by swapping the palette, never edited
+# by hand, so the two drawings cannot drift apart.
+LIGHT = ROOT / "assets" / "reproducible-light.svg"
+LIGHT_PALETTE = {
+    "#0d1117": "#ffffff",  # panel
+    "#30363d": "#d0d7de",  # edges
+    "#8b949e": "#59636e",  # dim text
+    "#c9d1d9": "#1f2328",  # foreground
+    "#7ebae4": "#3f62a8",  # Nix blue, darkened to keep its contrast on white
+    "#3fb950": "#1a7f37",  # "identical"
+}
 # The img alt text names the same gap, and a screen reader gets that string
 # rather than anything inside the SVG, so it has to move with the caption.
 README = ROOT / "README.md"
@@ -60,6 +71,13 @@ def main() -> int:
     if updated != original:
         SVG.write_text(updated, encoding="utf-8")
         touched.append(SVG.name)
+
+    light = updated
+    for dark, bright in LIGHT_PALETTE.items():
+        light = light.replace(dark, bright)
+    if not LIGHT.exists() or LIGHT.read_text(encoding="utf-8") != light:
+        LIGHT.write_text(light, encoding="utf-8")
+        touched.append(LIGHT.name)
 
     readme = README.read_text(encoding="utf-8")
     rewritten = gap.sub(f"{word} years apart", readme)
