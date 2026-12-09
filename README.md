@@ -83,6 +83,11 @@ An engineering journal: what I build, how it works and what I learned. [All post
 <!-- END:weblog -->
 
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/languages-dark.svg">
+  <img src="assets/languages-light.svg" width="880" alt="Languages by bytes of code across my public repositories; the card's own text lists each share">
+</picture>
+
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/reproducible.svg">
   <img src="assets/reproducible-light.svg" width="880" alt="The same flake.lock, built six years apart, resolving to the identical /nix/store path">
 </picture>
@@ -90,10 +95,3 @@ An engineering journal: what I build, how it works and what I learned. [All post
 <!-- BEGIN:contact -->
 [v1cferr.dev](https://v1cferr.dev) · [setup](https://v1cferr.dev/en-us/setup) · [LinkedIn](https://www.linkedin.com/in/v1cferr) · [CV](https://v1cferr.dev/cv/victor-ferreira.pdf) · [dev.victorferreira@gmail.com](mailto:dev.victorferreira@gmail.com)
 <!-- END:contact -->
-
-<!--
-A language/stats card can go here, e.g.:
-https://github-readme-stats.vercel.app/api/top-langs/?username=v1cferr&layout=compact&langs_count=8&hide=html,css,tex&hide_border=true
-Left out on purpose: the public instance is frequently rate-limited and renders as a
-broken image, which reads worse than no card at all. Self-host it if you want it back.
--->
