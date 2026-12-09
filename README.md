@@ -72,6 +72,16 @@
 Every project, with its case study: [v1cferr.dev/projects](https://v1cferr.dev/en-us/projects)
 <!-- END:projects -->
 
+<!-- BEGIN:weblog -->
+### Latest from the weblog
+
+- `2026-11-28` [I bought one Anthropic share on its first day](https://v1cferr.dev/en-us/weblog/one-anthropic-share)
+- `2026-11-27` [Personal architecture: the lion and the USB](https://v1cferr.dev/en-us/weblog/personal-architecture-lion-and-usb)
+- `2026-11-25` [How this site is built](https://v1cferr.dev/en-us/weblog/how-this-site-is-built)
+
+An engineering journal: what I build, how it works and what I learned. [All posts](https://v1cferr.dev/en-us/weblog)
+<!-- END:weblog -->
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/reproducible.svg">
   <img src="assets/reproducible-light.svg" width="880" alt="The same flake.lock, built six years apart, resolving to the identical /nix/store path">
