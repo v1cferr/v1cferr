@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fill the README's Nix module and contact line from the hub.
+"""Fill the README's Nix module from the hub.
 
 The module used to be typed by hand, and it drifted from v1cferr.dev the moment
 either one changed. Now the hand-written part lives in templates/module.nix, the
@@ -93,18 +93,6 @@ def module(h: hubmod.Hub, last_modified: str) -> str:
     return f"```nix\n{text.rstrip()}\n```"
 
 
-def contact(h: hubmod.Hub) -> str:
-    email = h.links.get("Email", "").removeprefix("mailto:")
-    parts = [
-        f"[v1cferr.dev]({hubmod.SITE})",
-        f"[setup]({hubmod.SITE}/{hubmod.LOCALE}/setup)",
-        f"[LinkedIn]({h.links.get('LinkedIn', '')})",
-        f"[CV]({h.cv})",
-        f"[{email}](mailto:{email})",
-    ]
-    return " · ".join(parts)
-
-
 def main() -> int:
     if len(sys.argv) != 2:
         print(__doc__.strip().splitlines()[-1], file=sys.stderr)
@@ -115,7 +103,6 @@ def main() -> int:
     last_modified = found.group(1) if found else "1970-01-01"
     try:
         updated = readme_regions.replace(text, "module", module(h, last_modified))
-        updated = readme_regions.replace(updated, "contact", contact(h))
     except readme_regions.MissingRegion as missing:
         print(f"error: README has no {missing} region", file=sys.stderr)
         return 1

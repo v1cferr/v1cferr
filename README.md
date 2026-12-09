@@ -5,6 +5,13 @@
 </picture>
 <!-- END:hero -->
 
+<!-- BEGIN:contact -->
+<a href="https://v1cferr.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact/site-dark.svg"><img src="assets/contact/site-light.svg" height="36" alt="v1cferr.dev, my personal hub"></picture></a>
+<a href="https://www.linkedin.com/in/v1cferr"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact/linkedin-dark.svg"><img src="assets/contact/linkedin-light.svg" height="36" alt="LinkedIn"></picture></a>
+<a href="https://v1cferr.dev/cv/victor-ferreira.pdf"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact/cv-dark.svg"><img src="assets/contact/cv-light.svg" height="36" alt="CV (PDF)"></picture></a>
+<a href="mailto:dev.victorferreira@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact/email-dark.svg"><img src="assets/contact/email-light.svg" height="36" alt="Email: dev.victorferreira@gmail.com"></picture></a>
+<!-- END:contact -->
+
 <!-- BEGIN:module -->
 ```nix
 { pkgs, ... }:
@@ -90,7 +97,3 @@ An engineering journal: what I build, how it works and what I learned. [All post
   <source media="(prefers-color-scheme: dark)" srcset="assets/reproducible.svg">
   <img src="assets/reproducible-light.svg" width="880" alt="The same flake.lock, built six years apart, resolving to the identical /nix/store path">
 </picture>
-
-<!-- BEGIN:contact -->
-[v1cferr.dev](https://v1cferr.dev) · [setup](https://v1cferr.dev/en-us/setup) · [LinkedIn](https://www.linkedin.com/in/v1cferr) · [CV](https://v1cferr.dev/cv/victor-ferreira.pdf) · [dev.victorferreira@gmail.com](mailto:dev.victorferreira@gmail.com)
-<!-- END:contact -->
