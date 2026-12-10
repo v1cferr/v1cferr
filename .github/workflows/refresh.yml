@@ -71,7 +71,9 @@ jobs:
       - name: Draw the contact buttons
         run: python scripts/render_contact.py hub/content
 
-      - name: Draw the featured project cards
+      - name: Draw the project cards
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/render_projects.py hub/content
 
       - name: List the latest weblog posts

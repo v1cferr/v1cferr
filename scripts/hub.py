@@ -42,6 +42,7 @@ class Project:
     repository: str | None
     category: str = ""
     technologies: tuple[str, ...] = ()
+    featured: bool = False
 
     @property
     def url(self) -> str:
@@ -64,6 +65,7 @@ class Hub:
     links: dict[str, str]
     cv: str
     projects: list[Project]
+    others: list[Project]
     now: list[str]
     now_date: str
     next: list[str]
@@ -104,8 +106,6 @@ def read(content: Path) -> Hub:
     projects = []
     for path in sorted((content / "projects").glob("*.yaml")):
         project = load(path)
-        if not project.get("featured"):
-            continue
         projects.append(Project(
             id=project["id"],
             title=project["title"],
@@ -115,9 +115,14 @@ def read(content: Path) -> Hub:
             repository=project.get("repository"),
             category=project.get("category", ""),
             technologies=tuple(tech_names.get(t, t) for t in project.get("technologies") or []),
+            featured=bool(project.get("featured")),
         ))
     # Active work first, then whatever is finished or parked, alphabetical inside each.
     projects.sort(key=lambda p: (p.state != "active", p.title.lower()))
+    featured = [p for p in projects if p.featured]
+    # The second tier: work that is alive but not featured. Finished, paused,
+    # archived and study work stays on the hub, where it has its own tabs.
+    others = [p for p in projects if not p.featured and p.state in ("active", "experimental", "maintained")]
 
     # The newest "now" update is the file with the latest date in its name.
     updates = sorted(p for p in (content / "now").glob("*.yaml") if p.stem[:4].isdigit())
@@ -138,7 +143,8 @@ def read(content: Path) -> Hub:
         stack=[s["label"] for s in profile.get("stack", [])],
         links=links,
         cv=SITE + profile["cv"] if profile.get("cv", "").startswith("/") else profile.get("cv", ""),
-        projects=projects,
+        projects=featured,
+        others=others,
         now=[text(i) for i in (latest.get("items") or {}).get(LOCALE, [])],
         now_date=str(latest.get("date", "")),
         next=[text(i) for i in (upcoming.get("items") or {}).get(LOCALE, [])],
