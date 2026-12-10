@@ -130,20 +130,38 @@ def wrap(text: str, width: float, em: float, size: float, limit: int) -> list[st
     return lines
 
 
-def chips(p: hubmod.Project) -> list[str]:
-    """As many technologies as fit one row, then "+N" for the rest.
+CHIP_H, CHIP_GAP, CHIP_ROWS = 22, 6, 2
 
-    A project without technologies gets no chips: its category is already on
-    the line under the title, and repeating it would only fill space."""
+
+def chip_width(label: str) -> float:
+    return len(label) * CHIP_SIZE * MONO_EM + 16
+
+
+def chips(p: hubmod.Project) -> list[list[str]]:
+    """The technologies in up to two rows, in the hub's order; what still does not fit
+    becomes "+N" at the end. The full list is in the card's title and alt text.
+
+    A project without technologies gets no chips: its category is already on the
+    line under the title, and repeating it would only fill space."""
+
+    def pack(labels: list[str]) -> list[list[str]]:
+        rows: list[list[str]] = [[]]
+        used = 0.0
+        for label in labels:
+            w = chip_width(label)
+            if rows[-1] and used + CHIP_GAP + w > INNER:
+                rows.append([])
+                used = 0.0
+            used += (CHIP_GAP if rows[-1] else 0) + w
+            rows[-1].append(label)
+        return rows
+
     labels = list(p.technologies)
-
-    def width(row: list[str]) -> float:
-        return sum(len(c) * CHIP_SIZE * MONO_EM + 16 for c in row) + 6 * max(0, len(row) - 1)
-
     for count in range(len(labels), 0, -1):
-        row = labels[:count] + ([f"+{len(labels) - count}"] if count < len(labels) else [])
-        if width(row) <= INNER:
-            return row
+        shown = labels[:count] + ([f"+{len(labels) - count}"] if count < len(labels) else [])
+        rows = pack(shown)
+        if len(rows) <= CHIP_ROWS:
+            return rows
     return []
 
 
@@ -151,6 +169,11 @@ def layout(p: hubmod.Project, mode: dict) -> tuple[list[str], list[str]]:
     hook = wrap(p.hook, INNER, SANS_EM, HOOK_SIZE, mode["hook_lines"])
     proof = wrap(p.proof, INNER, MONO_EM, PROOF_SIZE, mode["proof_lines"]) if p.proof else []
     return hook, proof
+
+
+def chip_block(p: hubmod.Project) -> int:
+    rows = len(chips(p))
+    return rows * CHIP_H + max(0, rows - 1) * CHIP_GAP
 
 
 def body_height(p: hubmod.Project, mode: dict) -> int:
@@ -185,15 +208,18 @@ def svg(p: hubmod.Project, theme: str, height: int, langs: Languages, mode: dict
             y += PROOF_LEAD
             out.append(f'  <text class="mono" x="{PAD}" y="{y - 5}" font-size="{PROOF_SIZE}" fill="{c["nix"]}">{escape(line)}</text>')
 
-    chip_y = height - PAD - 22 - (BAR if langs else 0)
-    x = float(PAD)
-    for label in chips(p):
-        w = len(label) * CHIP_SIZE * MONO_EM + 16
-        out.append(
-            f'  <rect x="{x:.1f}" y="{chip_y}" width="{w:.1f}" height="22" rx="11" fill="{c["chip"]}" stroke="{c["edge"]}"/>\n'
-            f'  <text class="mono" x="{x + w / 2:.1f}" y="{chip_y + 15}" font-size="{CHIP_SIZE}" text-anchor="middle" fill="{c["dim"]}">{escape(label)}</text>'
-        )
-        x += w + 6
+    rows = chips(p)
+    chip_y = height - PAD - (BAR if langs else 0) - chip_block(p)
+    for r, row in enumerate(rows):
+        x = float(PAD)
+        y = chip_y + r * (CHIP_H + CHIP_GAP)
+        for label in row:
+            w = chip_width(label)
+            out.append(
+                f'  <rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{CHIP_H}" rx="11" fill="{c["chip"]}" stroke="{c["edge"]}"/>\n'
+                f'  <text class="mono" x="{x + w / 2:.1f}" y="{y + 15}" font-size="{CHIP_SIZE}" text-anchor="middle" fill="{c["dim"]}">{escape(label)}</text>'
+            )
+            x += w + CHIP_GAP
 
     bar = ""
     if langs:
@@ -233,10 +259,13 @@ def row(projects: list[hubmod.Project], langs: dict[str, Languages]) -> str:
     cards = []
     for p in projects:
         alt = escape(describe(p, langs.get(p.id)), {'"': "&quot;"})
+        # The native tooltip on hover: every technology, since the chips may fold into "+N".
+        stack = ", ".join(p.technologies) if p.technologies else p.category
+        tip = escape(f"{p.title}: {stack}", {'"': "&quot;"})
         cards.append(
             f'<a href="{p.url}"><picture>'
             f'<source media="(prefers-color-scheme: dark)" srcset="assets/projects/{p.id}-dark.svg">'
-            f'<img src="assets/projects/{p.id}-light.svg" width="32%" alt="{alt}">'
+            f'<img src="assets/projects/{p.id}-light.svg" width="32%" alt="{alt}" title="{tip}">'
             "</picture></a>"
         )
     return "\n".join(cards)
@@ -271,7 +300,7 @@ def main() -> int:
     touched, wanted = [], set()
     for tier, mode in ((h.projects, FULL), (h.others, COMPACT)):
         # Every card in a row gets the same height, so the row reads as one band.
-        height = max((body_height(p, mode) for p in tier), default=0) + 14 + 22 + PAD + BAR
+        height = max((body_height(p, mode) + chip_block(p) for p in tier), default=0) + 14 + PAD + BAR
         for p in tier:
             for theme in THEMES:
                 path = ASSETS / f"{p.id}-{theme}.svg"
