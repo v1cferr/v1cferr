@@ -61,6 +61,8 @@ class Hub:
     organization: str
     summary: str
     specialties: list[str]
+    # (label, items) per group, as the hub shows them since it grouped its focus (#173).
+    specialty_groups: list[tuple[str, list[str]]]
     stack: list[str]
     links: dict[str, str]
     cv: str
@@ -131,6 +133,14 @@ def read(content: Path) -> Hub:
 
     links = {link["label"]: link["url"] for link in profile.get("links", [])}
 
+    # Specialties are groups ({label, items}) since the hub's #173; a flat list of strings
+    # (the older shape) reads as one unlabelled group, so either shape works.
+    raw = profile.get("specialties", [])
+    if raw and isinstance(raw[0], dict):
+        groups = [(text(g["label"]), [str(i) for i in g.get("items", [])]) for g in raw]
+    else:
+        groups = [("", [str(i) for i in raw])]
+
     return Hub(
         name=profile["name"],
         handle=profile["handle"],
@@ -139,7 +149,8 @@ def read(content: Path) -> Hub:
         role=title,
         organization=organization,
         summary=text(profile["summary"]),
-        specialties=list(profile.get("specialties", [])),
+        specialties=[i for _, items in groups for i in items],
+        specialty_groups=groups,
         stack=[s["label"] for s in profile.get("stack", [])],
         links=links,
         cv=SITE + profile["cv"] if profile.get("cv", "").startswith("/") else profile.get("cv", ""),

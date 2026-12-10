@@ -43,16 +43,29 @@ def nix_list(items: list[str], prefix: str) -> str:
     """Inline when it fits a GitHub code block without scrolling, wrapped otherwise."""
     words = [nix_string(i) for i in items]
     inline = "[ " + " ".join(words) + " ]"
-    if len(prefix) + len(inline) <= 92:
+    if len(prefix) + len(inline) <= 100:
         return inline
     rows, row = [], "   "
     for word in words:
-        if len(row) + 1 + len(word) > 88 and row.strip():
+        if len(row) + 1 + len(word) > 96 and row.strip():
             rows.append(row)
             row = "   "
         row += " " + word
     rows.append(row)
     return "[\n" + "\n".join(rows) + "\n  ]"
+
+
+def focus_expr(h: hubmod.Hub) -> str:
+    """The focus as the hub groups it: an attrset of lists, or one list when ungrouped."""
+    groups = [(label.lower(), items) for label, items in h.specialty_groups]
+    if len(groups) == 1 and not groups[0][0]:
+        return nix_list(groups[0][1], "  focus    = ")
+    width = max(len(k) for k, _ in groups)
+    lines = []
+    for key, items in groups:
+        prefix = f"    {key.ljust(width)} = "
+        lines.append(prefix + nix_list(items, prefix).replace("\n", "\n  ") + ";")
+    return "{\n" + "\n".join(lines) + "\n  }"
 
 
 def module(h: hubmod.Hub, last_modified: str) -> str:
@@ -75,7 +88,7 @@ def module(h: hubmod.Hub, last_modified: str) -> str:
 
     filled = {
         "identity": attrs(identity, 4),
-        "focus": nix_list(h.specialties, "  focus    = "),
+        "focus": focus_expr(h),
         "projects": nix_list([p.id for p in h.projects], "  projects = "),
         "now": "\n".join(f"    {nix_string(i)}" for i in h.now) or "    # nothing logged",
         "next": "\n".join(f"    {nix_string(i)}" for i in h.next) or "    # nothing planned",

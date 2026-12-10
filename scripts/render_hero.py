@@ -51,15 +51,15 @@ def store_hash(seed: str) -> str:
     return "".join(NIX32[(n >> (5 * i)) & 31] for i in range(32))
 
 
-def chips(labels: list[str], size: int) -> list[list[tuple[str, float, float]]]:
-    """Lay the specialties out as rows of (label, x, width) that fit the banner."""
+def chips(labels: list[str], size: int, start: float = PAD) -> list[list[tuple[str, float, float]]]:
+    """Lay labels out as rows of (label, x, width) that fit the banner, from `start`."""
     rows: list[list[tuple[str, float, float]]] = [[]]
-    x = PAD
+    x = start
     for label in labels:
         w = len(label) * size * MONO_EM + 22
         if rows[-1] and x + w > WIDTH - PAD:
             rows.append([])
-            x = PAD
+            x = start
         rows[-1].append((label, x, w))
         x += w + 8
     return rows
@@ -67,13 +67,18 @@ def chips(labels: list[str], size: int) -> list[list[tuple[str, float, float]]]:
 
 def describe(h: hubmod.Hub) -> str:
     role = f"{h.role} at {h.organization}" if h.organization else h.role
-    return f"{h.name} ({h.handle}). {role}. {h.tagline} Focus: {', '.join(h.specialties)}."
+    focus = "; ".join(f"{label}: {', '.join(items)}" if label else ", ".join(items) for label, items in h.specialty_groups)
+    return f"{h.name} ({h.handle}). {role}. {h.tagline} Focus: {focus}."
 
 
 def svg(h: hubmod.Hub, theme: str) -> str:
     c = THEMES[theme]
     chip_size = 12
-    rows = chips(h.specialties, chip_size)
+    # One row per specialty group, its label in Nix blue on the left, as the hub groups them.
+    label_w = max((len(label) for label, _ in h.specialty_groups), default=0) * chip_size * MONO_EM
+    start = PAD + (label_w + 16 if label_w else 0)
+    groups = [(label.lower(), chips(items, chip_size, start)) for label, items in h.specialty_groups]
+    rows = [row for _, group_rows in groups for row in group_rows]
     chips_top = 190
     height = chips_top + 34 * len(rows) + 40
     role = f"{h.role} @ {h.organization}" if h.organization else h.role
@@ -84,15 +89,23 @@ def svg(h: hubmod.Hub, theme: str) -> str:
     seed = describe(h)
 
     chip_svg = []
-    for r, row in enumerate(rows):
-        y = chips_top + 34 * r
-        for label, x, w in row:
+    r = 0
+    for group_label, group_rows in groups:
+        if group_label:
             chip_svg.append(
-                f'    <rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="26" rx="13" '
-                f'fill="{c["chip"]}" stroke="{c["edge"]}"/>\n'
-                f'    <text class="mono" x="{x + w / 2:.1f}" y="{y + 17.5}" font-size="{chip_size}" '
-                f'text-anchor="middle" fill="{c["fg"]}">{escape(label)}</text>'
+                f'    <text class="mono" x="{PAD}" y="{chips_top + 34 * r + 17.5}" font-size="{chip_size}" '
+                f'fill="{c["nix"]}">{escape(group_label)}</text>'
             )
+        for row in group_rows:
+            y = chips_top + 34 * r
+            r += 1
+            for label, x, w in row:
+                chip_svg.append(
+                    f'    <rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="26" rx="13" '
+                    f'fill="{c["chip"]}" stroke="{c["edge"]}"/>\n'
+                    f'    <text class="mono" x="{x + w / 2:.1f}" y="{y + 17.5}" font-size="{chip_size}" '
+                    f'text-anchor="middle" fill="{c["fg"]}">{escape(label)}</text>'
+                )
 
     aliases = " · ".join([h.handle, *h.aliases])
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDTH} {height}" width="{WIDTH}" height="{height}" role="img"

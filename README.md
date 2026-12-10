@@ -1,7 +1,7 @@
 <!-- BEGIN:hero -->
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-  <img src="assets/hero-light.svg" width="880" alt="Victor Ferreira (v1cferr). AI Systems Analyst at FAI·UFSCar. I take AI from prototype to production. Focus: AI Engineering, LLMOps, RAG/GraphRAG, Agents, MCP, Local LLMs, Structured outputs.">
+  <img src="assets/hero-light.svg" width="880" alt="Victor Ferreira (v1cferr). AI Systems Analyst at FAI·UFSCar. I take AI from prototype to production. Focus: Build: Multi-agent systems, Enterprise AI agents, Generative UI, MCP · A2A; Ship: AI Engineering, LLMOps, Evals, Guardrails, Structured outputs; Ground: RAG/GraphRAG, Context engineering, Model routing, Self-hosted inference; Daily: Agentic dev environments, AI coworkers.">
 </picture>
 <!-- END:hero -->
 
@@ -34,10 +34,12 @@
     infra    = [ "NixOS" "Docker Compose" "Caddy" "Playwright" "Azure (Bicep)" ];
   };
 
-  focus    = [
-    "AI Engineering" "LLMOps" "RAG/GraphRAG" "Agents" "MCP" "Local LLMs"
-    "Structured outputs"
-  ];
+  focus    = {
+    build  = [ "Multi-agent systems" "Enterprise AI agents" "Generative UI" "MCP · A2A" ];
+    ship   = [ "AI Engineering" "LLMOps" "Evals" "Guardrails" "Structured outputs" ];
+    ground = [ "RAG/GraphRAG" "Context engineering" "Model routing" "Self-hosted inference" ];
+    daily  = [ "Agentic dev environments" "AI coworkers" ];
+  };
   projects = [ "dotfiles" "fai-meet" "portfolio-weblog" ];  # linked below
 
   now  = [
