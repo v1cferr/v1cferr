@@ -10,13 +10,13 @@
 
   <clipPath id="bar"><rect x="48" y="64" width="784" height="10" rx="5.0"/></clipPath>
   <g clip-path="url(#bar)">
-    <rect x="48.00" y="64" width="341.96" height="10" fill="#3178c6"/>
-    <rect x="389.96" y="64" width="178.41" height="10" fill="#3572A5"/>
-    <rect x="568.38" y="64" width="87.41" height="10" fill="#7e7eff"/>
-    <rect x="655.78" y="64" width="71.86" height="10" fill="#44a51c"/>
-    <rect x="727.64" y="64" width="28.54" height="10" fill="#dea584"/>
-    <rect x="756.18" y="64" width="19.19" height="10" fill="#00ADD8"/>
-    <rect x="775.37" y="64" width="56.63" height="10" fill="#59636e"/>
+    <rect x="48.00" y="64" width="342.35" height="10" fill="#3178c6"/>
+    <rect x="390.35" y="64" width="178.25" height="10" fill="#3572A5"/>
+    <rect x="568.60" y="64" width="87.34" height="10" fill="#7e7eff"/>
+    <rect x="655.94" y="64" width="71.79" height="10" fill="#44a51c"/>
+    <rect x="727.73" y="64" width="28.52" height="10" fill="#dea584"/>
+    <rect x="756.25" y="64" width="19.17" height="10" fill="#00ADD8"/>
+    <rect x="775.42" y="64" width="56.58" height="10" fill="#59636e"/>
   </g>
 
   <circle cx="53.0" cy="104" r="5" fill="#3178c6"/>
