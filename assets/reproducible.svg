@@ -42,8 +42,8 @@
   <g>
     <rect class="panel" x="202" y="41" width="56" height="18"/>
     <rect class="panel" x="622" y="41" width="56" height="18"/>
-    <text class="mono nix" x="230" y="55" font-size="13" text-anchor="middle" data-slot="year-now">2026</text>
-    <text class="mono nix" x="650" y="55" font-size="13" text-anchor="middle" data-slot="year-then">2032</text>
+    <text class="mono nix" x="230" y="55" font-size="13" text-anchor="middle" data-slot="year-now">2027</text>
+    <text class="mono nix" x="650" y="55" font-size="13" text-anchor="middle" data-slot="year-then">2033</text>
   </g>
 
   <g class="mono" font-size="13">
